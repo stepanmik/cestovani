@@ -26,6 +26,7 @@
         <p id="sm" role="status" hidden></p>
         <div class="act"><button class="go" id="sb"></button><button type="button" id="sw"></button></div>
         <button type="button" id="sl">Poslat přihlašovací odkaz na e-mail</button>
+        <button type="button" id="sh" data-help="1">Jak to funguje</button>
       </form>
     </section>
     <div id="app" hidden>
@@ -38,7 +39,8 @@
           <div class="who">
             <select id="ls" aria-label="Čí seznam" hidden></select
             ><button id="led" hidden>Upravit seznam</button><button id="lm" hidden></button
-            ><button id="pwb" hidden>Změnit heslo</button><button id="out" hidden>Odhlásit</button>
+            ><button data-help="1">Nápověda</button><button id="pwb" hidden>Změnit heslo</button
+            ><button id="out" hidden>Odhlásit</button>
           </div>
           <div class="bar own">
             <input id="q" type="search" placeholder="Hledat místo nebo cestu" aria-label="Hledat místo nebo cestu" />
@@ -229,6 +231,54 @@
           </button>
         </div>
       </form>
+    </dialog>
+    <dialog id="hd" aria-labelledby="hdt">
+      <div class="help">
+        <h2 id="hdt" tabindex="-1">Jak to funguje</h2>
+        <p>Zapisuješ si navštívená místa a aplikace z nich skládá mapu, trasy a statistiky.</p>
+        <h3>Nová dovolená</h3>
+        <ol>
+          <li>Klikni na <b>Přidat místo</b>, napiš první místo, název cesty a rok.</li>
+          <li>Dej <b>Najít polohu podle názvu</b>, nebo bod vyber na mapě, a ulož.</li>
+          <li>Otevře se karta dovolené. Další místa piš rovnou do pole dole, stačí název a Enter.</li>
+        </ol>
+        <p class="s">Našlo se jiné místo se stejným názvem? Připiš k němu zemi, třeba „Split, Chorvatsko“.</p>
+        <h3>Úpravy a fotky</h3>
+        <ul>
+          <li>Dovolenou otevřeš kliknutím na mapě nebo v seznamu cest.</li>
+          <li><b>Upravit</b> u místa změní název, poznámku a pořadí nebo místo smaže.</li>
+          <li><b>Upravit dovolenou</b> nastaví, s kým to bylo, hodnocení a datum.</li>
+          <li><b>Přidat fotky</b> je před uložením zmenší, originály si nech.</li>
+        </ul>
+        <h3>Prohlížení</h3>
+        <ul>
+          <li>Cesty vyfiltruješ podle roku, země a lidí. <b>Zrušit filtry</b> ukáže zase všechno.</li>
+          <li><b>Přehrát cesty</b> je projde rok po roce, <b>Ohlédnutí za rokem</b> shrne jeden rok.</li>
+          <li><b>Přidat přání</b> uloží místo, kam se teprve chystáš.</li>
+        </ul>
+        <div id="hsh">
+          <h3>Sdílení</h3>
+          <ul>
+            <li>
+              V <b>Upravit seznam</b> přidej e-mail člověka, který tu už má účet. Ostatním tam vytvoř odkaz: platí 14
+              dní a jen pro jednoho.
+            </li>
+            <li>Pozvaní si seznam jen prohlížejí. Jejich cesty uvidíš, až přidají oni tebe.</li>
+            <li>
+              Pozvaní vidí přání a veřejné cesty. Cestu jen pro sebe přepneš v <b>Upravit dovolenou</b> na soukromou.
+            </li>
+            <li>Mezi svými a cizími seznamy přepínáš nahoře vlevo.</li>
+          </ul>
+          <h3>Heslo</h3>
+          <p>Změníš ho tlačítkem <b>Změnit heslo</b>. Když ho zapomeneš, napiš správci aplikace, nastaví ti dočasné.</p>
+        </div>
+        <h3>Záloha</h3>
+        <p>
+          <b>Stáhnout zálohu</b> uloží cesty a přání bez fotek. <b>Načíst ze souboru</b> je vrátí zpátky a umí i tabulku
+          z Excelu uloženou jako CSV se sloupci místo, dovolená, Rok, lat a lon.
+        </p>
+        <div class="act"><button type="button" class="go" id="hc">Zavřít</button></div>
+      </div>
     </dialog>
     <dialog id="pd" aria-labelledby="pdt">
       <form id="pwf" novalidate>

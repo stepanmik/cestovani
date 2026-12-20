@@ -2034,6 +2034,16 @@ $('sl').onclick = () => {
       return 'Odkaz je na cestě. Otevři ho v tomhle prohlížeči.';
     });
 };
+$('hsh').hidden = !sharing;
+document.querySelectorAll('[data-help]').forEach(
+  (b) =>
+    (b.onclick = () => {
+      $('hd').showModal();
+      $('hdt').focus();
+      $('hd').scrollTop = 0;
+    }),
+);
+$('hc').onclick = () => $('hd').close();
 const pwsay = (m) => {
   $('pwe').hidden = !m;
   $('pwe').textContent = m || '';

@@ -1050,7 +1050,8 @@ label textarea {
   max-width: 26em;
 }
 
-#sl {
+#sl,
+#sh {
   justify-self: start;
   padding-inline: 0;
   background: none;
@@ -1119,4 +1120,27 @@ label textarea {
 /* při úpravě místa patří karta jen jemu */
 #card:has(li.edit) :is(form.qa, footer) {
   display: none;
+}
+
+.help {
+  display: grid;
+  gap: 10px;
+  padding: 22px;
+  line-height: 1.5;
+}
+.help h2:focus {
+  outline: none;
+}
+.help h3 {
+  margin-top: 8px;
+}
+.help :is(ol, ul) {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 22px;
+}
+#hsh {
+  display: grid;
+  gap: 10px;
 }
