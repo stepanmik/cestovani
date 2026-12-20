@@ -2,7 +2,8 @@ import 'fake-indexeddb/auto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { csvCell, fromBackup, normalizeTrip, toBackup } from '../src/data.js';
+import { csvCell, decodeText, fromCsv, toCsv } from '../src/csv.js';
+import { fromBackup, normalizeTrip, toBackup } from '../src/data.js';
 import { STATES, countryName, toWorld } from '../src/countries.js';
 import { localStore } from '../src/store/local.js';
 import { tripFromRow, tripToRow } from '../src/store/supabase.js';
@@ -43,6 +44,40 @@ test('csvCell zneškodní vzorce a nechá čísla', () => {
   assert.equal(csvCell('-cmd'), `"'-cmd"`);
   assert.equal(csvCell('-12,5'), '"-12,5"');
   assert.equal(csvCell('a "b"'), '"a ""b"""');
+});
+
+test('CSV se načte zpátky beze ztráty', () => {
+  const places = [
+    { ...brno, note: 'Výlet 1: "Špilberk"\nVýlet 2; Petrov', reg: 'Morava' },
+    { ...brno, n: '-Lednice', lat: -48.8 },
+  ];
+  const t = trip({ places, who: ['Petr', 'Anna'], stars: 4, from: '2025-05-01', to: '2025-05-03', priv: true });
+  const { trips, skipped } = fromCsv(toCsv([t]), () => assert.fail('země je v souboru'));
+  const plain = (x) => ({ ...x, id: '', places: x.places.map((p) => ({ ...p, id: '' })) });
+  assert.equal(skipped, 0);
+  assert.deepEqual(trips.map(plain), [plain(t)]);
+});
+
+test('CSV z českého Excelu: windows-1250, pořadí, datum a země podle polohy', () => {
+  const text =
+    'M\xedsto;Dovolen\xe1;Order;Rok;Zem\xec;lat;lon;Od\r\nB;L\xe9to;2;2024;Morava;49,2;16,6;3. 6. 2024\r\nA;L\xe9to;1;2024;\xd8ecko;38;23,7;\r\nbez polohy;L\xe9to;3;2024;;;;';
+  const { trips, skipped } = fromCsv(decodeText(Buffer.from(text, 'latin1')), () => 'CZ');
+  assert.equal(skipped, 1);
+  assert.equal(trips[0].name, 'Léto');
+  assert.equal(trips[0].from, '2024-06-03');
+  assert.deepEqual(
+    trips[0].places.map((p) => [p.n, p.iso, p.reg, p.lat]),
+    [
+      ['A', 'GR', undefined, 38],
+      ['B', 'CZ', 'Morava', 49.2],
+    ],
+  );
+});
+
+test('CSV s čárkou jako oddělovačem a chybějící sloupce', () => {
+  const { trips } = fromCsv('city,trip,year,lat,lon,country\n"Praha, centrum",Praha,2023,50.1,14.4,Czechia', () => '');
+  assert.deepEqual([trips[0].places[0].n, trips[0].places[0].iso], ['Praha, centrum', 'CZ']);
+  assert.throws(() => fromCsv('místo;Rok\nBrno;2020', () => ''), /chybí sloupce: dovolená, lat, lon/);
 });
 
 test('převod do řádku databáze a zpět nic neztratí', () => {

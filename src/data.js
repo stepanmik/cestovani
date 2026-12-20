@@ -73,10 +73,3 @@ export function fromBackup(json) {
   const wishes = rawWishes.map((w) => normalizeWish({ ...w, id: '' })).filter(Boolean);
   return { trips, wishes, skipped: data.trips.length + rawWishes.length - trips.length - wishes.length };
 }
-
-/** Buňka CSV. Apostrof brání tomu, aby Excel spustil text jako vzorec. */
-export function csvCell(v) {
-  const s = String(v ?? '');
-  const formula = /^[=+@\t\r]/.test(s) || /^-(?![\d.,]+$)/.test(s);
-  return '"' + (formula ? "'" + s : s).replace(/"/g, '""') + '"';
-}

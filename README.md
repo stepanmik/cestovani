@@ -6,7 +6,7 @@ Osobní cestovní deník s mapou světa. Zapisuješ si navštívená místa po j
 - spolucestující, hodnocení, datum, poznámky a fotky
 - filtry podle roku, země a lidí, přehrání cest rok po roce
 - víc seznamů, sdílení s konkrétními lidmi, soukromé a veřejné cesty
-- export do CSV, záloha a obnova v JSON
+- export a import CSV (i z českého Excelu), záloha a obnova v JSON
 
 ## Spuštění
 
@@ -41,12 +41,17 @@ Potvrzování e-mailů nech zapnuté: pozvánka se pozná podle adresy, takže b
 
 Pravidla vynucuje Postgres (row level security), ne aplikace. Testy spouštějí skutečné schéma a ověřují každý řádek tabulky.
 
+## Import z CSV
+
+Jeden řádek je jedno místo. Povinné sloupce jsou `místo`, `dovolená`, `Rok`, `lat` a `lon`, na pořadí nezáleží. Nepovinné jsou `výlety`, `Order`, `Země`, `Kód země`, `S kým`, `Hodnocení`, `Od`, `Do` a `Soukromá`. Řádky bez polohy se vynechají. Cesta, která už v seznamu je (stejný název a rok), se nenačte podruhé.
+
 ## Jak je to poskládané
 
 | Soubor                 | Co dělá                                                 |
 | ---------------------- | ------------------------------------------------------- |
 | `src/main.js`          | stránka, mapa na canvasu, formuláře, ohlédnutí          |
-| `src/data.js`          | kontrola dat, záloha, CSV                               |
+| `src/data.js`          | kontrola dat, záloha                                    |
+| `src/csv.js`           | export a import CSV                                     |
 | `src/countries.js`     | seznam států a mapový podklad                           |
 | `src/geocode.js`       | hledání polohy podle názvu                              |
 | `src/store/`           | dvě úložiště se stejným rozhraním: prohlížeč a Supabase |

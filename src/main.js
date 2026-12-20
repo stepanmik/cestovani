@@ -8,7 +8,8 @@ import '@fontsource/gabarito/800.css';
 import './style.css';
 import * as d3 from 'd3';
 import { CONTINENTS, STATES, countryName as land, loadWorld } from './countries.js';
-import { csvCell, fromBackup, toBackup } from './data.js';
+import { decodeText, fromCsv, toCsv } from './csv.js';
+import { fromBackup, toBackup } from './data.js';
 import { geocode } from './geocode.js';
 import { createStore } from './store/index.js';
 
@@ -1487,71 +1488,46 @@ function download(name, type, data) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-$('csv').onclick = () => {
-  const r = [
-      [
-        'místo',
-        'dovolená',
-        'výlety',
-        'Order',
-        'Rok',
-        'Země',
-        'lat',
-        'lon',
-        'S kým',
-        'Hodnocení',
-        'Od',
-        'Do',
-        'Soukromá',
-      ],
-    ],
-    n = (v) => String(v).replace('.', ',');
-  for (const t of trips)
-    t.places.forEach((p, i) =>
-      r.push([
-        p.n,
-        t.name,
-        p.note,
-        i + 1,
-        t.year,
-        p.reg || land(p.iso),
-        n(p.lat),
-        n(p.lon),
-        t.who.join(', '),
-        t.stars || '',
-        t.from,
-        t.to,
-        t.priv ? 'ano' : '',
-      ]),
-    );
-  download('cestovani.csv', 'text/csv', '\ufeff' + r.map((r) => r.map(csvCell).join(';')).join('\r\n'));
-};
+$('csv').onclick = () => download('cestovani.csv', 'text/csv', toCsv(trips));
 $('bak').onclick = () => download('cestovani-zaloha.json', 'application/json', toBackup(trips, wishes));
 $('imp').onclick = () => $('bf').click();
 $('bf').onchange = async (e) => {
   const file = e.target.files[0],
     l = list;
   e.target.value = '';
-  if (!file) return;
+  if (!file || busy) return;
+  busy = true;
   let done = 0;
   try {
-    const b = fromBackup(await file.text()),
-      all = b.trips.length + b.wishes.length;
-    toast(`Načítám ${all} položek…`);
-    for (const t of b.trips) {
+    const text = decodeText(await file.arrayBuffer());
+    if (!text.trim()) throw new Error('Soubor je prázdný.');
+    await worldReady;
+    const b = /^\s*[{[]/.test(text) ? fromBackup(text) : fromCsv(text, (lat, lon) => at([lon, lat]));
+    // cesta se stejným názvem a rokem už v seznamu je, druhou kopii nezakládá
+    const saved = await store.load(l),
+      fresh = b.trips.filter((t) => !saved.trips.some((s) => s.name === t.name && s.year === t.year)),
+      wished = b.wishes.filter((w) => !saved.wishes.some((s) => s.n === w.n && s.iso === w.iso)),
+      known = b.trips.length + b.wishes.length - fresh.length - wished.length;
+    toast(`Načítám ${fresh.length + wished.length} položek…`);
+    for (const t of fresh) {
       await store.saveTrip(l, t);
       done++;
     }
-    for (const w of b.wishes) {
+    for (const w of wished) {
       await store.saveWish(l, w);
       done++;
     }
     toast(
-      `Načteno: ${cest(b.trips.length)}, ${pl(b.wishes.length, 'přání', 'přání', 'přání')}.${b.skipped ? ' Přeskočeno vadných položek: ' + b.skipped + '.' : ''}`,
+      [
+        `Načteno: ${cest(fresh.length)}${wished.length ? ', ' + pl(wished.length, 'přání', 'přání', 'přání') : ''}.`,
+        known ? `Už v seznamu: ${known}.` : '',
+        b.skipped ? `Vynecháno neúplných řádků: ${b.skipped}.` : '',
+      ].join(' '),
     );
   } catch (x) {
-    toast(done ? `Načtení se přerušilo po ${done} položkách. ${x.message}` : x.message);
+    toast(done ? `Načtení se přerušilo po ${done} položkách. Spusť ho znovu, hotové se nezdvojí.` : x.message);
   }
+  busy = false;
   loaded = false;
   reload().catch(() => {});
 };
@@ -1763,7 +1739,7 @@ dm.addEventListener('change', theme);
 cols();
 document.fonts?.ready.then(draw);
 render();
-loadWorld()
+const worldReady = loadWorld()
   .then((w) => {
     world = w;
     $('msg').hidden = true;

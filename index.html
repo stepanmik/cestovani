@@ -116,7 +116,7 @@
               <h2>Všechny cesty</h2>
               <div class="act">
                 <button id="csv">Stáhnout CSV pro Excel</button><button id="bak">Stáhnout zálohu</button
-                ><button id="imp">Načíst zálohu</button>
+                ><button id="imp">Načíst ze souboru</button>
               </div>
             </div>
             <div id="trips" style="margin-top: 20px"></div>
@@ -240,7 +240,7 @@
       <div class="sl" id="rs" tabindex="0"></div>
       <div class="rbot"><button id="rp">Předchozí</button><span id="rn"></span><button id="rr">Další</button></div>
     </dialog>
-    <input id="bf" type="file" accept="application/json,.json" hidden />
+    <input id="bf" type="file" accept=".csv,.json,text/csv,application/json" hidden />
     <input id="pf" type="file" accept="image/*" multiple hidden />
     <div id="toast" role="status" hidden><span id="tt"></span><button id="un">Vrátit</button></div>
     <script type="module" src="/src/main.js"></script>
