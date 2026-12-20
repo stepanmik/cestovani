@@ -31,16 +31,43 @@
     </section>
     <div id="app" hidden>
       <div class="sea">
+        <header class="nav">
+          <div class="in">
+            <h1 id="ttl">
+              Cestování<svg viewBox="0 0 150 14" aria-hidden="true">
+                <path d="M5 9C40 1 60 13 92 8S130 4 143 6" />
+                <circle cx="5" cy="9" r="3.2" />
+                <circle class="now" cx="143" cy="6" r="4.5" />
+              </svg>
+            </h1>
+            <nav aria-label="Nápověda a účet">
+              <button data-help="1" title="Nápověda">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.8v.1" /></svg
+                ><span>Nápověda</span>
+              </button>
+              <button id="pwb" title="Změnit heslo" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="9" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg
+                ><span>Změnit heslo</span>
+              </button>
+              <button id="out" title="Odhlásit" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7M11 12h9M17 8.5l3.5 3.5-3.5 3.5" /></svg
+                ><span>Odhlásit</span>
+              </button>
+            </nav>
+          </div>
+        </header>
         <div class="in top">
           <div class="ttl">
-            <h1 id="ttl">Cestování</h1>
+            <div class="who">
+              <select id="ls" aria-label="Čí seznam" hidden></select
+              ><button id="led" hidden>Upravit seznam</button><button id="lm" hidden></button>
+            </div>
             <p id="sum">Načítám cesty…</p>
-          </div>
-          <div class="who">
-            <select id="ls" aria-label="Čí seznam" hidden></select
-            ><button id="led" hidden>Upravit seznam</button><button id="lm" hidden></button
-            ><button data-help="1">Nápověda</button><button id="pwb" hidden>Změnit heslo</button
-            ><button id="out" hidden>Odhlásit</button>
           </div>
           <div class="bar own">
             <input id="q" type="search" placeholder="Hledat místo nebo cestu" aria-label="Hledat místo nebo cestu" />
