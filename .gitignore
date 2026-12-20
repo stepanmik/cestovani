@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+*.local
+# zálohy a osobní data nepatří do repozitáře
+*-zaloha*.json
+.claude

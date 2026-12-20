@@ -1,0 +1,28 @@
+{
+  "name": "cestovani",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Osobn? cestovn? den?k s mapou sv?ta",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@fontsource/figtree": "^5.3.1",
+    "@fontsource/gabarito": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "d3": "^7.9.2",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "fake-indexeddb": "^6.2.9",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.4"
+  }
+}

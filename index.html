@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cestování</title>
+    <meta
+      name="description"
+      content="Osobní cestovní deník s mapou světa: cesty, fotky, statistiky a ohlédnutí za rokem."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230f6c74'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ffe04a'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body class="ro">
+    <section id="login" hidden>
+      <h1>Cestování</h1>
+      <p>Napiš svůj e-mail a pošlu ti přihlašovací odkaz. Heslo není potřeba.</p>
+      <form id="sf" novalidate>
+        <label>E-mail<input id="se" type="email" autocomplete="email" /></label>
+        <p id="sm" role="status" hidden></p>
+        <div class="act"><button class="go" id="sb">Poslat odkaz</button></div>
+      </form>
+    </section>
+    <div id="app" hidden>
+      <div class="sea">
+        <div class="in top">
+          <div class="ttl">
+            <h1 id="ttl">Cestování</h1>
+            <p id="sum">Načítám cesty…</p>
+          </div>
+          <div class="who">
+            <select id="ls" aria-label="Čí seznam" hidden></select
+            ><button id="led" hidden>Upravit seznam</button><button id="lm" hidden></button
+            ><button id="out" hidden>Odhlásit</button>
+          </div>
+          <div class="bar own">
+            <input id="q" type="search" placeholder="Hledat místo nebo cestu" aria-label="Hledat místo nebo cestu" />
+            <select id="fy" aria-label="Rok">
+              <option value="">Všechny roky</option>
+            </select>
+            <select id="fc" aria-label="Země">
+              <option value="">Všechny země</option>
+            </select>
+            <select id="fw" aria-label="S kým"></select>
+            <button id="clr">Zrušit filtry</button>
+            <button id="add" class="go">Přidat místo</button>
+          </div>
+        </div>
+        <div id="stage">
+          <canvas id="cv" role="img" aria-label="Mapa navštívených míst a tras"></canvas>
+          <p id="msg">Načítám mapu…</p>
+          <div id="bigyear" class="num" hidden></div>
+          <div class="ctl">
+            <button id="zi" aria-label="Přiblížit">+</button><button id="zo" aria-label="Oddálit">−</button
+            ><button id="fit">Celá mapa</button><button id="globe" aria-pressed="false">Glóbus</button>
+          </div>
+          <aside id="card" hidden></aside>
+          <div id="shots"></div>
+          <div id="tip" hidden></div>
+          <div id="hint" hidden>Klikni do mapy na správné místo <button id="nopick">Zrušit</button></div>
+        </div>
+        <div class="in yrs">
+          <div class="yh">
+            <p>Počet míst podle roku, kliknutím vyfiltruješ</p>
+            <div class="act">
+              <button id="recap" style="background: var(--sea2)">Ohlédnutí za rokem</button
+              ><button id="play" class="go">Přehrát cesty</button>
+            </div>
+          </div>
+          <div id="years"></div>
+        </div>
+      </div>
+      <main>
+        <section>
+          <div class="in two">
+            <div>
+              <h2>Kolik světa už mám</h2>
+              <div class="num pct" id="pct">–</div>
+              <p id="pctt"></p>
+              <div id="dots" aria-hidden="true"></div>
+              <div class="rows" id="conts"></div>
+            </div>
+            <div>
+              <h2>Země podle počtu míst</h2>
+              <div class="rows" id="lands"></div>
+            </div>
+          </div>
+        </section>
+        <section class="tint">
+          <div class="in">
+            <h2>Rekordy</h2>
+            <div id="recs"></div>
+          </div>
+        </section>
+        <section id="people">
+          <div class="in two">
+            <div>
+              <h2>S kým cestuju</h2>
+              <div class="rows" id="ppl"></div>
+            </div>
+            <div>
+              <h2>Nejlépe hodnocené</h2>
+              <div id="best"></div>
+            </div>
+            <p class="s">
+              Když seznam sdílíš, vidí pozvaní u veřejných cest i spolucestující, hodnocení, data a fotky. Soukromé
+              cesty vidíš jen ty.
+            </p>
+          </div>
+        </section>
+        <section>
+          <div class="in">
+            <div class="hd">
+              <h2>Všechny cesty</h2>
+              <div class="act">
+                <button id="csv">Stáhnout CSV pro Excel</button><button id="bak">Stáhnout zálohu</button
+                ><button id="imp">Načíst zálohu</button>
+              </div>
+            </div>
+            <div id="trips" style="margin-top: 20px"></div>
+          </div>
+        </section>
+        <section class="tint">
+          <div class="in">
+            <div class="hd">
+              <h2>Kam chci</h2>
+              <button id="addw">Přidat přání</button>
+            </div>
+            <div id="wish"></div>
+          </div>
+        </section>
+      </main>
+      <footer class="end">
+        <div class="in">
+          Podíl světa se počítá ze 195 států (členové OSN, Vatikán a Palestina). Vzdálenosti jsou vzdušnou čarou mezi
+          místy jedné cesty, bez cesty tam a zpět. Mapový podklad
+          <a href="https://www.naturalearthdata.com/">Natural Earth</a>, hledání míst © přispěvatelé
+          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.
+        </div>
+      </footer>
+    </div>
+    <dialog id="dlg" aria-labelledby="dt">
+      <form id="frm" novalidate>
+        <h2 id="dt">Přidat místo</h2>
+        <div class="seg">
+          <label><input type="radio" name="kind" value="been" id="k1" checked />Navštíveno</label
+          ><label><input type="radio" name="kind" value="wish" id="k2" />Chci vidět</label>
+        </div>
+        <label>Místo<input id="n" autocomplete="off" /></label>
+        <label class="been"
+          >Cesta<input id="tn" list="tl" autocomplete="off" placeholder="Vyber, nebo napiš novou" /><datalist
+            id="tl"
+          ></datalist
+        ></label>
+        <label class="h been">Rok<input id="yr" type="number" inputmode="numeric" min="1900" max="2100" /></label>
+        <label class="h been">Pořadí<input id="or" type="number" inputmode="numeric" min="1" /></label>
+        <label class="ck" id="pvl"><input type="checkbox" id="pv" />Soukromá cesta, uvidím ji jen já</label>
+        <div class="act">
+          <button type="button" id="ask">Najít polohu podle názvu</button
+          ><button type="button" id="pk">Vybrat na mapě</button>
+        </div>
+        <label class="h">Šířka<input id="la" inputmode="decimal" /></label
+        ><label class="h">Délka<input id="lo" inputmode="decimal" /></label><label>Země<select id="co"></select></label>
+        <label>Poznámka a výlety<textarea id="no" rows="3"></textarea></label>
+        <p id="err" role="alert" hidden></p>
+        <div class="act">
+          <button class="go" id="sv">Uložit</button><button type="button" id="cn">Zavřít</button
+          ><button type="button" id="del">Smazat místo</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="td" aria-labelledby="tdt">
+      <form id="tf" novalidate>
+        <h2 id="tdt"></h2>
+        <label>S kým<input id="wh" autocomplete="off" placeholder="Jména oddělená čárkou" /></label>
+        <div class="chips" id="wc"></div>
+        <div>
+          <label for="s1">Hodnocení</label>
+          <div id="st">
+            <button type="button" id="s1" data-star="1" aria-label="1 z 5">★</button
+            ><button type="button" id="s2" data-star="2" aria-label="2 z 5">★</button
+            ><button type="button" id="s3" data-star="3" aria-label="3 z 5">★</button
+            ><button type="button" id="s4" data-star="4" aria-label="4 z 5">★</button
+            ><button type="button" id="s5" data-star="5" aria-label="5 z 5">★</button>
+          </div>
+        </div>
+        <label class="h">Od<input id="df" type="date" /></label><label class="h">Do<input id="dq" type="date" /></label>
+        <div id="tpw">
+          <label for="tp1">Kdo cestu uvidí</label>
+          <div class="seg" style="margin-top: 4px">
+            <label><input type="radio" name="tp" id="tp1" />Veřejná</label
+            ><label><input type="radio" name="tp" id="tp2" />Soukromá</label>
+          </div>
+          <p class="s" style="margin-top: 6px">Veřejnou vidí lidé, se kterými sdílíš seznam. Soukromou jen ty.</p>
+        </div>
+        <p id="te" role="alert" style="color: var(--act); font-weight: 600" hidden></p>
+        <div class="act"><button class="go" id="ts">Uložit</button><button type="button" id="tc">Zavřít</button></div>
+      </form>
+    </dialog>
+    <dialog id="ld" aria-labelledby="ldt">
+      <form id="lf" novalidate>
+        <h2 id="ldt"></h2>
+        <label
+          >Název seznamu<input id="lnm" autocomplete="off" maxlength="60" placeholder="Třeba Petrovy cesty"
+        /></label>
+        <label id="lshw"
+          >Sdílet s lidmi<textarea id="lsh" rows="3" placeholder="E-maily, každý na nový řádek"></textarea>
+        </label>
+        <p class="s" id="lnote"></p>
+        <p id="le" role="alert" style="color: var(--act); font-weight: 600" hidden></p>
+        <div class="act">
+          <button class="go" id="lsv"></button><button type="button" id="lcn">Zavřít</button
+          ><button type="button" id="ldel" style="margin-inline-start: auto; color: var(--act)">
+            Smazat prázdný seznam
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="cd" aria-labelledby="cdt">
+      <div style="padding: 22px; display: grid; gap: 14px">
+        <h2 id="cdt">Do kterého seznamu?</h2>
+        <div class="chips" id="cdl"></div>
+        <div class="act"><button id="cdc">Zavřít</button></div>
+      </div>
+    </dialog>
+    <dialog id="lb" aria-label="Fotka">
+      <img id="li" alt="" />
+      <div class="act">
+        <button id="lp">Předchozí</button><button id="ln">Další</button><button id="lc">Zavřít</button
+        ><button id="lbd">Smazat fotku</button>
+      </div>
+    </dialog>
+    <dialog id="rec" aria-label="Ohlédnutí za rokem">
+      <div class="rtop">
+        <select id="ry" aria-label="Rok"></select
+        ><button id="rx">Zavřít</button>
+      </div>
+      <div class="sl" id="rs" tabindex="0"></div>
+      <div class="rbot"><button id="rp">Předchozí</button><span id="rn"></span><button id="rr">Další</button></div>
+    </dialog>
+    <input id="bf" type="file" accept="application/json,.json" hidden />
+    <input id="pf" type="file" accept="image/*" multiple hidden />
+    <div id="toast" role="status" hidden><span id="tt"></span><button id="un">Vrátit</button></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
