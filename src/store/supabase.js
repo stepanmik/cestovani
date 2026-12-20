@@ -99,6 +99,8 @@ export function supabaseStore(sb) {
     async removeMember(id, user) {
       check(await sb.from('list_members').delete().eq('list_id', id).eq('user_id', user));
     },
+    /** Vrátí false, když účet s tímhle e-mailem není. */
+    addMember: async (id, email) => check(await sb.rpc('add_member', { list: id, address: email })),
     createInvite: async (id) =>
       check(await sb.from('list_invites').insert({ list_id: id }).select('token').single()).token,
     async cancelInvites(id) {

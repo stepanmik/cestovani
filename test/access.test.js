@@ -163,6 +163,24 @@ test('pozvánka funguje jednou a jen přihlášenému', async () => {
   assert.equal(await accept(CIZI, token), null);
 });
 
+test('podle e-mailu přidá vlastník jen existující účet', async () => {
+  const add = async (who, email) => (await as(who, 'select add_member($1, $2) as ok', [LIST, email])).rows[0].ok;
+  const eva = { id: '00000000-0000-4000-8000-00000000000e', email: 'Eva@example.com' };
+  assert.equal(await add(ANNA, eva.email), false);
+  await db.query('insert into auth.users values ($1, $2, now())', [eva.id, eva.email]);
+  // pozdější registrace sama přístup nezíská
+  assert.deepEqual(await names(eva, 'lists'), []);
+  await assert.rejects(add(eva, eva.email), /not allowed/);
+  await assert.rejects(add(PETR, eva.email), /not allowed/);
+  await assert.rejects(add(null, eva.email), /permission denied/);
+  assert.equal(await add(ANNA, ' eva@EXAMPLE.com '), true);
+  assert.equal(await add(ANNA, eva.email), true);
+  assert.deepEqual(await names(eva, 'trips'), ['Veřejná']);
+  assert.equal(await add(ANNA, ANNA.email), false);
+  // neověřený účet se přidat nedá
+  assert.equal(await add(ANNA, CIZI.email), false);
+});
+
 test('prošlá a zrušená pozvánka neplatí', async () => {
   const old = await invite();
   await db.query(`update list_invites set expires_at = now() - interval '1 minute' where token = $1`, [old]);

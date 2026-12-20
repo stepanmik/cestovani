@@ -8,6 +8,7 @@
 //   lists()                      [{id, name, mine, members: [{id, email}], invites: počet}]
 //   createList(name)             vrátí id
 //   updateList(id, {name}), deleteList(id)
+//   addMember(listId, email)     vrátí false, když takový účet není
 //   removeMember(listId, userId), createInvite(listId), cancelInvites(listId)
 //   acceptInvite(token)          vrátí id seznamu, nebo null
 //                                (pozvánky, hesla a odkaz jen v režimu supabase)

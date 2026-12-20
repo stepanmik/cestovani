@@ -1075,3 +1075,48 @@ label textarea {
   gap: 12px;
   overflow-wrap: anywhere;
 }
+
+#card form {
+  width: auto;
+  padding: 10px;
+  display: grid;
+  gap: 10px;
+}
+#card li.edit {
+  display: block;
+  background: var(--panel);
+  border-radius: 10px;
+}
+#card li.edit .act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#card li.edit button {
+  background: var(--paper);
+  font-size: 14px;
+}
+#card li.edit button.go {
+  background: var(--dot);
+}
+#card li.edit [data-pa='del'] {
+  color: var(--act);
+}
+#card form.qa {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+#card form.qa input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+#card form.qa button {
+  flex: none;
+}
+/* při úpravě místa patří karta jen jemu */
+#card:has(li.edit) :is(form.qa, footer) {
+  display: none;
+}

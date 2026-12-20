@@ -259,6 +259,14 @@ function render() {
   card();
   draw();
 }
+// úpravy míst přímo v kartě: které místo je rozbalené a jestli se zrovna ukládá
+let inline = '',
+  saving = false;
+const field = (k) => $('card').querySelector(`[data-k="${k}"]`);
+const placeRow = (p) =>
+  `<li class="${f.place === p.id ? 'on' : ''}"><button data-p="${esc(p.id)}">${esc(p.n)}<br><small>${esc(where(p))}</small>${p.note ? `<small class="note">${esc(p.note)}</small>` : ''}</button><button class="ed" data-e="${esc(p.id)}" aria-label="Upravit ${esc(p.n)}">Upravit</button></li>`;
+const placeEdit = (p, i, all) =>
+  `<li class="edit"><form data-edit="${esc(p.id)}" novalidate><label>Místo<input data-k="n" autocomplete="off" value="${esc(p.n)}"></label><label>Poznámka a výlety<textarea data-k="no" rows="3">${esc(p.note || '')}</textarea></label><div class="act"><button type="button" data-pa="up"${i ? '' : ' disabled'}>Posunout výš</button><button type="button" data-pa="down"${i < all.length - 1 ? '' : ' disabled'}>Posunout níž</button><button type="button" data-pa="loc">Poloha a země</button><button type="button" data-pa="del">Smazat</button></div><div class="act"><button class="go">Uložit</button><button type="button" data-pa="close">Zavřít</button></div></form></li>`;
 function card() {
   const t = trips.find((x) => x.id === f.trip),
     c = $('card');
@@ -268,8 +276,15 @@ function card() {
     top = (same && c.querySelector('.body')?.scrollTop) || 0,
     left = (same && c.querySelector('.strip')?.scrollLeft) || 0,
     d = D(t);
+  if (!same || !can) inline = '';
+  // překreslení nesmí zahodit rozepsaný text ani kurzor
+  const key = c.querySelector('[data-edit]')?.dataset.edit,
+    draft = same ? [...c.querySelectorAll('[data-k]')].map((x) => [x.dataset.k, x.value]) : [],
+    focus = same && c.contains(document.activeElement) ? document.activeElement.dataset.k : '';
   c.dataset.id = t.id;
-  c.innerHTML = `<header><div><h2>${sw(t.id)}${esc(t.name)}</h2><button id="cx" aria-label="Zavřít cestu">✕</button></div><small>${t.year} · ${mista(t.places.length)} · ${nf.format(Math.round(km(t)))} km</small>${t.priv ? ' <span class="lock">Soukromá</span>' : ''}</header><div class="body"><div class="det">${d.from || d.stars ? `<p>${esc(when(d))} ${star(d.stars)}</p>` : ''}${d.who.length ? `<p>S kým: ${esc(d.who.join(', '))}</p>` : ''}${d.photos.length ? `<div class="strip">${d.photos.map((x, i) => `<button data-ph="${i}" aria-label="Otevřít fotku ${i + 1}"><img src="${esc(src(x))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}<div class="act"><button data-det="1">Upravit dovolenou</button><button data-up="1">Přidat fotky</button>${targets().length ? `<button data-cp="1">${can ? 'Zkopírovat do jiného seznamu' : 'Přidat do mého seznamu'}</button>` : ''}</div></div><ol>${t.places.map((p) => `<li class="${f.place === p.id ? 'on' : ''}"><button data-p="${esc(p.id)}">${esc(p.n)}<br><small>${esc(where(p))}</small>${p.note ? `<small class="note">${esc(p.note)}</small>` : ''}</button><button class="ed" data-e="${esc(p.id)}" aria-label="Upravit ${esc(p.n)}">Upravit</button></li>`).join('')}</ol></div><footer><button data-s="-1">Předchozí</button><button data-s="1">Další cesta</button></footer>`;
+  c.innerHTML = `<header><div><h2>${sw(t.id)}${esc(t.name)}</h2><button id="cx" aria-label="Zavřít cestu">✕</button></div><small>${t.year} · ${mista(t.places.length)} · ${nf.format(Math.round(km(t)))} km</small>${t.priv ? ' <span class="lock">Soukromá</span>' : ''}</header><div class="body"><div class="det">${d.from || d.stars ? `<p>${esc(when(d))} ${star(d.stars)}</p>` : ''}${d.who.length ? `<p>S kým: ${esc(d.who.join(', '))}</p>` : ''}${d.photos.length ? `<div class="strip">${d.photos.map((x, i) => `<button data-ph="${i}" aria-label="Otevřít fotku ${i + 1}"><img src="${esc(src(x))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}<div class="act"><button data-det="1">Upravit dovolenou</button><button data-up="1">Přidat fotky</button>${targets().length ? `<button data-cp="1">${can ? 'Zkopírovat do jiného seznamu' : 'Přidat do mého seznamu'}</button>` : ''}</div></div><ol>${t.places.map((p, i, all) => (p.id === inline ? placeEdit(p, i, all) : placeRow(p))).join('')}</ol></div>${can ? `<form class="qa" data-qa="1" novalidate><input data-k="qa" autocomplete="off" placeholder="Přidat další místo" aria-label="Název dalšího místa"><button class="go"${saving ? ' disabled' : ''}>${saving ? 'Ukládám…' : 'Přidat'}</button></form>` : ''}<footer><button data-s="-1">Předchozí</button><button data-s="1">Další cesta</button></footer>`;
+  for (const [k, v] of draft) if (k === 'qa' || key === inline) if (field(k)) field(k).value = v;
+  if (focus) field(focus)?.focus({ preventScroll: true });
   c.querySelector('.body').scrollTop = top;
   if (c.querySelector('.strip')) c.querySelector('.strip').scrollLeft = left;
   size();
@@ -879,6 +894,7 @@ document.addEventListener('click', (e) => {
     return copy(f.trip, d.to);
   }
   if (d.rec) return recap(+d.rec);
+  if (d.pa) return placeAction(d.pa);
   if (d.det) return tripForm(f.trip);
   if (d.up) {
     upTo = f.trip;
@@ -889,11 +905,10 @@ document.addEventListener('click', (e) => {
   if (d.who) return set({ who: f.who === d.who ? '' : d.who, trip: '' });
   if (b.id === 'cx') set({ trip: '' }, false);
   else if (d.e) {
-    const t = trips.find((t) => t.id === f.trip);
-    form(
-      t.places.find((p) => p.id === d.e),
-      t.id,
-    );
+    inline = d.e;
+    card();
+    field('n')?.focus({ preventScroll: true });
+    $('card').querySelector('.edit')?.scrollIntoView({ block: 'nearest' });
   } else if (d.s) {
     const l = [...new Set(rows('trip').map((x) => x.t))].sort((a, b) => a.year - b.year || cmp(a.name, b.name)),
       i = l.findIndex((t) => t.id === f.trip);
@@ -1110,6 +1125,7 @@ $('frm').onsubmit = async (e) => {
     $('q').value = '';
     set({ q: '', year: '', iso: '', who: '', trip: goTo, place: goTo ? p.id : '' }, false);
     fly(lon, lat, Math.max(1200, Math.min(view.k, 5000)));
+    if (!old && innerWidth > 860) field('qa')?.focus({ preventScroll: true });
   } catch (x) {
     say('Uložení se nepovedlo. ' + (x?.message || ''));
   }
@@ -1130,6 +1146,129 @@ $('del').onclick = async () => {
     say('Smazání se nepovedlo. ' + (x?.message || ''));
   }
 };
+
+/* ---------- úpravy míst v otevřené dovolené ---------- */
+// uloží jiný seznam míst otevřené cesty; poslední smazané místo smaže i cestu
+async function savePlaces(id, change, msg) {
+  if (saving) return false;
+  const t = trips.find((t) => t.id === id);
+  if (!t || !can) return false;
+  const s = bare(t);
+  s.places = change(s.places);
+  saving = true;
+  try {
+    await commit({ ['trips/' + id]: s.places.length ? s : null }, msg);
+    return true;
+  } catch (x) {
+    toast('Uložení se nepovedlo. ' + (x?.message || ''));
+    return false;
+  } finally {
+    saving = false;
+  }
+}
+async function placeAction(a) {
+  const id = f.trip,
+    t = trips.find((t) => t.id === id),
+    i = t ? t.places.findIndex((p) => p.id === inline) : -1,
+    p = t?.places[i];
+  if (a === 'close' || !p) {
+    inline = '';
+    return card();
+  }
+  if (a === 'loc') {
+    const n = field('n').value,
+      no = field('no').value;
+    form(p, id);
+    $('n').value = n;
+    $('no').value = no;
+    return;
+  }
+  if (a === 'del') {
+    await savePlaces(id, (l) => l.filter((x) => x.id !== p.id), 'Místo je smazané.');
+    return card();
+  }
+  const to = i + (a === 'up' ? -1 : 1);
+  if (to < 0 || to >= t.places.length) return;
+  await savePlaces(
+    id,
+    (l) => {
+      l.splice(to, 0, ...l.splice(i, 1));
+      return l;
+    },
+    'Pořadí je změněné.',
+  );
+  card();
+  $('card').querySelector('.edit')?.scrollIntoView({ block: 'nearest' });
+}
+async function editPlace(pid) {
+  const n = field('n').value.trim(),
+    note = field('no').value.trim();
+  if (!n) return toast('Doplň název místa.');
+  const ok = await savePlaces(
+    f.trip,
+    (l) =>
+      l.map((p) => {
+        if (p.id !== pid) return p;
+        const { note: _, ...r } = p;
+        return note ? { ...r, n, note } : { ...r, n };
+      }),
+    'Změna je uložená.',
+  );
+  if (ok && inline === pid) inline = '';
+  card();
+}
+// polohu i zemi najde podle názvu; když to nejde, otevře celý formulář
+async function quickAdd() {
+  const id = f.trip,
+    l = list,
+    n = field('qa').value.trim();
+  if (!n || saving) return;
+  const byHand = (why) => {
+    form(null, id);
+    $('n').value = n;
+    say(why);
+    if (field('qa')) field('qa').value = '';
+  };
+  let r,
+    failed = false;
+  saving = true;
+  card();
+  try {
+    r = await geocode(n);
+  } catch {
+    failed = true;
+  }
+  saving = false;
+  // mezitím se mohl otevřít jiný seznam nebo cesta
+  if (list !== l || f.trip !== id || !trips.some((t) => t.id === id)) return card();
+  card();
+  if (failed) return byHand('Hledání se nepovedlo. Vyber místo na mapě.');
+  if (!r) return byHand('Místo jsem nenašel. Vyber ho na mapě.');
+  const lat = +(+r.lat).toFixed(4),
+    lon = +(+r.lon).toFixed(4),
+    iso = [r.iso, at([lon, lat])].find((c) => STATES.includes(c));
+  if (!iso) {
+    byHand('Doplň zemi, tu se zjistit nepovedlo.');
+    $('la').value = lat;
+    $('lo').value = lon;
+    return;
+  }
+  const p = { id: uid(), n, iso, lat, lon };
+  const ok = await savePlaces(id, (all) => [...all, p], `Přidáno: ${n}, ${land(iso)}.`);
+  if (!ok) return card();
+  if (field('qa')) field('qa').value = '';
+  if (f.trip !== id) return card();
+  $('q').value = '';
+  set({ q: '', year: '', iso: '', who: '', place: p.id });
+  const b = $('card').querySelector('.body');
+  b.scrollTop = b.scrollHeight;
+  field('qa')?.focus({ preventScroll: true });
+}
+$('card').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (e.target.dataset.qa) quickAdd();
+  else if (e.target.dataset.edit) editPlace(e.target.dataset.edit);
+});
 
 /* ---------- údaje k dovolené ---------- */
 let tid = '',
@@ -1407,13 +1546,31 @@ async function share(b, fn) {
     const l = lists.find((l) => l.id === id);
     if (l) members(l);
   } catch (x) {
-    lsay('Nepovedlo se to. ' + (x?.message || ''));
+    lsay(x?.message || 'Nepovedlo se to, zkus to znovu.');
   }
   b.disabled = false;
 }
 $('lmb').onclick = (e) => {
   const b = e.target.closest('[data-rm]');
   if (b) share(b, (id) => store.removeMember(id, b.dataset.rm));
+};
+$('ima').onclick = () => {
+  const email = $('ime').value.trim().toLowerCase(),
+    l = lists.find((l) => l.id === list);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return lsay('Zkontroluj e-mail.');
+  if (email === $('pwu').value.toLowerCase()) return lsay('To je tvůj vlastní e-mail.');
+  if (l.members.some((m) => m.email === email)) return lsay('Tenhle člověk už seznam vidí.');
+  share($('ima'), async (id) => {
+    if (!(await store.addMember(id, email)))
+      throw Error('Účet s tímhle e-mailem zatím není. Ať si ho nejdřív založí, nebo pošli odkaz.');
+    $('ime').value = '';
+    toast(`Seznam teď vidí ${email}.`);
+  });
+};
+$('ime').onkeydown = (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  $('ima').click();
 };
 $('inv').onclick = () =>
   share($('inv'), async (id) => {
@@ -1440,11 +1597,12 @@ function listForm(n) {
   $('lnm').value = n ? '' : l.name;
   $('lshw').hidden = n || !sharing;
   $('inl').hidden = true;
+  $('ime').value = '';
   if (!n) members(l);
   $('lnote').textContent = sharing
     ? n
       ? 'Lidi pozveš po založení přes „Upravit seznam“.'
-      : 'Odkaz pošli jen tomu, koho zveš: funguje jednou a platí 14 dní. Pozvaní si seznam prohlížejí, měnit ho můžeš jen ty.'
+      : 'E-mailem přidáš toho, kdo už tu má účet. Ostatním pošli odkaz: funguje jednou a platí 14 dní. Pozvaní si seznam prohlížejí, měnit ho můžeš jen ty.'
     : 'Seznam je uložený jen v tomhle prohlížeči.';
   $('ldel').hidden = n || !loaded || trips.length > 0 || wishes.length > 0;
   lsay();

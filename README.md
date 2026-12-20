@@ -30,7 +30,7 @@ Bez dalšího nastavení se data ukládají jen do prohlížeče (IndexedDB). Ú
 
 Veřejný klíč je určený do prohlížeče, přístup hlídají pravidla v databázi. Klíč `service_role` (secret) do aplikace ani do repozitáře **nikdy** nepatří, protože pravidla obchází.
 
-Hesla spravuje Supabase Auth a ukládá jen jejich otisky. E-mail se neověřuje, proto na něm přístup nezávisí: kdo má seznam vidět, dostane od vlastníka osobní odkaz, který funguje jednou a platí 14 dní.
+Hesla spravuje Supabase Auth a ukládá jen jejich otisky. E-mail se neověřuje, proto na něm přístup nezávisí: vlastník zpřístupní seznam konkrétnímu účtu. Buď ho přidá podle e-mailu, když už účet existuje, nebo mu pošle osobní odkaz, který funguje jednou a platí 14 dní. Před přidáním podle e-mailu si ověř, že si účet založil opravdu ten, koho zveš.
 
 Přihlašovací odkaz e-mailem je záložní možnost. Bez vlastního odesílání pošty (SMTP) ho Supabase doručí jen členům týmu projektu.
 
