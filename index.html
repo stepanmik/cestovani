@@ -16,11 +16,16 @@
   <body class="ro">
     <section id="login" hidden>
       <h1>Cestování</h1>
-      <p>Napiš svůj e-mail a pošlu ti přihlašovací odkaz. Heslo není potřeba.</p>
+      <p id="si"></p>
       <form id="sf" novalidate>
-        <label>E-mail<input id="se" type="email" autocomplete="email" /></label>
+        <label>E-mail<input id="se" type="email" name="email" autocomplete="username" /></label>
+        <label>Heslo<input id="sp" type="password" name="password" autocomplete="current-password" /></label>
+        <p id="sn" class="s" hidden>
+          Heslo si dobře ulož, samo obnovit nejde. Správce aplikace má technicky přístup ke všem uloženým datům.
+        </p>
         <p id="sm" role="status" hidden></p>
-        <div class="act"><button class="go" id="sb">Poslat odkaz</button></div>
+        <div class="act"><button class="go" id="sb"></button><button type="button" id="sw"></button></div>
+        <button type="button" id="sl">Poslat přihlašovací odkaz na e-mail</button>
       </form>
     </section>
     <div id="app" hidden>
@@ -33,7 +38,7 @@
           <div class="who">
             <select id="ls" aria-label="Čí seznam" hidden></select
             ><button id="led" hidden>Upravit seznam</button><button id="lm" hidden></button
-            ><button id="out" hidden>Odhlásit</button>
+            ><button id="pwb" hidden>Změnit heslo</button><button id="out" hidden>Odhlásit</button>
           </div>
           <div class="bar own">
             <input id="q" type="search" placeholder="Hledat místo nebo cestu" aria-label="Hledat místo nebo cestu" />
@@ -205,9 +210,15 @@
         <label
           >Název seznamu<input id="lnm" autocomplete="off" maxlength="60" placeholder="Třeba Petrovy cesty"
         /></label>
-        <label id="lshw"
-          >Sdílet s lidmi<textarea id="lsh" rows="3" placeholder="E-maily, každý na nový řádek"></textarea>
-        </label>
+        <div id="lshw">
+          <h3>Pozvaní</h3>
+          <ul id="lmb"></ul>
+          <div class="act">
+            <button type="button" id="inv">Vytvořit odkaz pro jednoho člověka</button
+            ><button type="button" id="inx"></button>
+          </div>
+          <label id="inl" hidden>Odkaz s pozvánkou<input id="inu" readonly /></label>
+        </div>
         <p class="s" id="lnote"></p>
         <p id="le" role="alert" style="color: var(--act); font-weight: 600" hidden></p>
         <div class="act">
@@ -216,6 +227,16 @@
             Smazat prázdný seznam
           </button>
         </div>
+      </form>
+    </dialog>
+    <dialog id="pd" aria-labelledby="pdt">
+      <form id="pwf" novalidate>
+        <h2 id="pdt">Změnit heslo</h2>
+        <input id="pwu" type="text" name="email" autocomplete="username" hidden />
+        <label>Nové heslo<input id="pw1" type="password" autocomplete="new-password" /></label>
+        <p class="s">Aspoň 8 znaků. Platí i tehdy, když heslo ještě nemáš.</p>
+        <p id="pwe" role="alert" style="color: var(--act); font-weight: 600" hidden></p>
+        <div class="act"><button class="go" id="pws">Uložit</button><button type="button" id="pwc">Zavřít</button></div>
       </form>
     </dialog>
     <dialog id="cd" aria-labelledby="cdt">

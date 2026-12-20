@@ -1049,3 +1049,29 @@ label textarea {
 #login p {
   max-width: 26em;
 }
+
+#sl {
+  justify-self: start;
+  padding-inline: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+}
+#lshw {
+  display: grid;
+  gap: 10px;
+}
+#lmb {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#lmb li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}

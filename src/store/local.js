@@ -42,7 +42,8 @@ export function localStore() {
     async signIn() {},
     async signOut() {},
 
-    lists: async () => (await all('lists')).map((l) => ({ id: l.id, name: l.name, mine: true, shared: [] })),
+    lists: async () =>
+      (await all('lists')).map((l) => ({ id: l.id, name: l.name, mine: true, members: [], invites: 0 })),
     async createList(name) {
       const id = crypto.randomUUID();
       await put('lists', { id, name });

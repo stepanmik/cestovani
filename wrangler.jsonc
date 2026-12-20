@@ -1,0 +1,6 @@
+{
+  // Cloudflare jen vydává hotový web ze složky dist, žádný vlastní server neběží.
+  "name": "cestovani",
+  "compatibility_date": "2026-06-01",
+  "assets": { "directory": "./dist" },
+}

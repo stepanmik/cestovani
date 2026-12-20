@@ -24,12 +24,34 @@ Bez dalšího nastavení se data ukládají jen do prohlížeče (IndexedDB). Ú
 1. Založ projekt na [supabase.com](https://supabase.com), nejlépe v regionu EU.
 2. V **Project Settings → Integrations** připoj GitHub repozitář, jako pracovní složku nech `.`, vyber větev `main` a zapni **Deploy to production**. Supabase pak po každém nahrání do `main` sám provede nové soubory ze složky [`supabase/migrations`](supabase/migrations). Bez napojení na GitHub je spusť v **SQL Editoru** ručně, v pořadí podle názvu. Oba způsoby nemíchej.
 3. V **Authentication → URL Configuration** nastav adresu aplikace, při vývoji `http://localhost:5173`.
-4. Zkopíruj `.env.example` do `.env.local` a doplň adresu projektu a veřejný klíč (anon / publishable).
-5. Spusť znovu `npm run dev`. Aplikace teď chce přihlášení odkazem z e-mailu.
+4. V **Authentication** u přihlášení e-mailem vypni **Confirm email** a nastav nejmenší délku hesla na 8 znaků. Udělej to až po nasazení všech migrací.
+5. Zkopíruj `.env.example` do `.env.local` a doplň adresu projektu a veřejný klíč (anon / publishable).
+6. Spusť znovu `npm run dev`. Aplikace teď chce přihlášení e-mailem a heslem.
 
 Veřejný klíč je určený do prohlížeče, přístup hlídají pravidla v databázi. Klíč `service_role` (secret) do aplikace ani do repozitáře **nikdy** nepatří, protože pravidla obchází.
 
-Potvrzování e-mailů nech zapnuté: pozvánka se pozná podle adresy, takže bez něj by se za pozvaného mohl vydávat kdokoli.
+Hesla spravuje Supabase Auth a ukládá jen jejich otisky. E-mail se neověřuje, proto na něm přístup nezávisí: kdo má seznam vidět, dostane od vlastníka osobní odkaz, který funguje jednou a platí 14 dní.
+
+Přihlašovací odkaz e-mailem je záložní možnost. Bez vlastního odesílání pošty (SMTP) ho Supabase doručí jen členům týmu projektu.
+
+### Zapomenuté heslo
+
+Správce nastaví dočasné heslo v **SQL Editoru** a člověk si ho po přihlášení změní. Nejdřív si ověř, že o změnu opravdu žádá majitel účtu.
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('docasne-heslo', extensions.gen_salt('bf'))
+where email = 'nekdo@example.com';
+```
+
+## Nasazení na Cloudflare
+
+1. V **Workers & Pages** založ aplikaci importem repozitáře a pojmenuj ji `cestovani`, stejně jako ve `wrangler.jsonc`.
+2. Build command je `npm run build`, deploy command `npx wrangler deploy`.
+3. Mezi **proměnné pro build** přidej `VITE_SUPABASE_URL` a `VITE_SUPABASE_ANON_KEY`. Bez nich by web ukládal jen do prohlížeče.
+4. Výslednou adresu nastav v Supabase jako **Site URL** a `http://localhost:5173` nech mezi **Redirect URLs**.
+
+Každé nahrání do `main` pak web samo aktualizuje. Bezpečnostní hlavičky jsou v `public/_headers`.
 
 ## Kdo co vidí
 

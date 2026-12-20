@@ -3,10 +3,14 @@
 //   mode                         'local' | 'supabase'
 //   ready()                      přihlášený člověk {id, email}, nebo null
 //   onAuth(fn)                   zavolá fn při přihlášení a odhlášení
-//   signIn(email), signOut()
-//   lists()                      [{id, name, mine, shared: [e-mail]}]
+//   signIn(email, password), signUp(email, password), signOut()
+//   sendLink(email), setPassword(password)
+//   lists()                      [{id, name, mine, members: [{id, email}], invites: počet}]
 //   createList(name)             vrátí id
-//   updateList(id, {name, shared}), deleteList(id)
+//   updateList(id, {name}), deleteList(id)
+//   removeMember(listId, userId), createInvite(listId), cancelInvites(listId)
+//   acceptInvite(token)          vrátí id seznamu, nebo null
+//                                (pozvánky, hesla a odkaz jen v režimu supabase)
 //   load(listId)                 {trips, wishes}
 //   saveTrip(listId, trip), deleteTrip(id)
 //   saveWish(listId, wish), deleteWish(id)

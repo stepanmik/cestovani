@@ -1386,6 +1386,50 @@ const lsay = (m) => {
   $('le').hidden = !m;
   $('le').textContent = m || '';
 };
+function members(l) {
+  $('lmb').innerHTML =
+    l.members
+      .map(
+        (m) => `<li>${esc(m.email || 'Bez e-mailu')}<button type="button" data-rm="${esc(m.id)}">Odebrat</button></li>`,
+      )
+      .join('') || '<li>Zatím nikdo.</li>';
+  $('inx').hidden = !l.invites;
+  $('inx').textContent = `Zrušit nepoužité odkazy (${l.invites})`;
+}
+// změna pozvaných platí hned, na uložení formuláře nečeká
+async function share(b, fn) {
+  const id = list;
+  b.disabled = true;
+  lsay();
+  try {
+    await fn(id);
+    await loadLists();
+    const l = lists.find((l) => l.id === id);
+    if (l) members(l);
+  } catch (x) {
+    lsay('Nepovedlo se to. ' + (x?.message || ''));
+  }
+  b.disabled = false;
+}
+$('lmb').onclick = (e) => {
+  const b = e.target.closest('[data-rm]');
+  if (b) share(b, (id) => store.removeMember(id, b.dataset.rm));
+};
+$('inv').onclick = () =>
+  share($('inv'), async (id) => {
+    $('inu').value = `${location.origin}${location.pathname}#pozvanka=${await store.createInvite(id)}`;
+    $('inl').hidden = false;
+    $('inu').select();
+    try {
+      await navigator.clipboard.writeText($('inu').value);
+      toast('Odkaz je zkopírovaný.');
+    } catch {}
+  });
+$('inx').onclick = () =>
+  share($('inx'), async (id) => {
+    await store.cancelInvites(id);
+    $('inl').hidden = true;
+  });
 let fresh = true;
 function listForm(n) {
   if (busy) return toast('Počkej, až se fotky nahrají.');
@@ -1394,10 +1438,13 @@ function listForm(n) {
   $('ldt').textContent = n ? 'Nový seznam' : 'Upravit seznam';
   $('lsv').textContent = n ? 'Založit' : 'Uložit';
   $('lnm').value = n ? '' : l.name;
-  $('lsh').value = n ? '' : l.shared.join('\n');
-  $('lshw').hidden = !sharing;
+  $('lshw').hidden = n || !sharing;
+  $('inl').hidden = true;
+  if (!n) members(l);
   $('lnote').textContent = sharing
-    ? 'Pozvaní se přihlásí svým e-mailem. Seznam si můžou prohlížet, měnit ho můžeš jen ty.'
+    ? n
+      ? 'Lidi pozveš po založení přes „Upravit seznam“.'
+      : 'Odkaz pošli jen tomu, koho zveš: funguje jednou a platí 14 dní. Pozvaní si seznam prohlížejí, měnit ho můžeš jen ty.'
     : 'Seznam je uložený jen v tomhle prohlížeči.';
   $('ldel').hidden = n || !loaded || trips.length > 0 || wishes.length > 0;
   lsay();
@@ -1410,24 +1457,14 @@ $('lf').onsubmit = async (e) => {
   e.preventDefault();
   const name = $('lnm').value.trim(),
     n = fresh,
-    cur = list,
-    shared = [
-      ...new Set(
-        $('lsh')
-          .value.toLowerCase()
-          .split(/[\s,;]+/)
-          .filter(Boolean),
-      ),
-    ],
-    bad = shared.find((s) => !/^[^@]+@[^@]+\.[^@]+$/.test(s));
+    cur = list;
   if (!name) return lsay('Napiš název seznamu.');
-  if (bad) return lsay('Tohle není e-mail: ' + bad);
   if (lists.some((l) => l.mine && l.name === name && (n || l.id !== cur)))
     return lsay('Seznam s tímhle názvem už máš.');
   $('lsv').disabled = true;
   try {
     const id = n ? await store.createList(name) : cur;
-    if (!n || shared.length) await store.updateList(id, { name, shared });
+    if (!n) await store.updateList(id, { name });
     await loadLists();
     $('ld').close();
     if (n) openList(id);
@@ -1767,31 +1804,125 @@ $('ask').onclick = async () => {
   b.disabled = false;
   b.textContent = 'Najít polohu podle názvu';
 };
-$('sf').onsubmit = async (e) => {
-  e.preventDefault();
-  const email = $('se').value.trim(),
-    m = (t) => {
-      $('sm').hidden = false;
-      $('sm').textContent = t;
-    };
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return m('Zkontroluj e-mail.');
-  $('sb').disabled = true;
+const PENDING = 'pozvanka';
+// pozvánku z adresy si pamatuje, než se člověk přihlásí
+function readInvite() {
+  const m = location.hash.match(/^#pozvanka=([0-9a-f-]{36})$/i);
+  if (!m || !sharing) return false;
+  history.replaceState(null, '', location.pathname + location.search);
   try {
-    await store.signIn(email);
-    m('Odkaz je na cestě. Otevři ho na tomhle zařízení.');
-  } catch (x) {
-    m('Odkaz se nepovedlo poslat. ' + x.message);
+    localStorage.setItem(PENDING, m[1]);
+  } catch {}
+  return true;
+}
+const invited = () => {
+  try {
+    return localStorage.getItem(PENDING);
+  } catch {
+    return null;
   }
-  $('sb').disabled = false;
 };
+const smsg = (t) => {
+  $('sm').hidden = !t;
+  $('sm').textContent = t || '';
+};
+let joining = false;
+function signForm(up) {
+  joining = up;
+  $('si').textContent =
+    (invited() ? 'Máš pozvánku k prohlížení cest. ' : '') +
+    (up ? 'Založ si účet e-mailem a heslem.' : 'Přihlas se e-mailem a heslem.');
+  $('sb').textContent = up ? 'Založit účet' : 'Přihlásit';
+  $('sw').textContent = up ? 'Už účet mám' : 'Založit účet';
+  $('sp').autocomplete = up ? 'new-password' : 'current-password';
+  $('sn').hidden = !up;
+  $('sl').hidden = up;
+  smsg();
+}
+const signEmail = () => {
+  const email = $('se').value.trim();
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return email;
+  smsg('Zkontroluj e-mail.');
+};
+async function sign(fn) {
+  $('sb').disabled = $('sl').disabled = true;
+  smsg();
+  try {
+    smsg(await fn());
+  } catch (x) {
+    smsg(x.message === 'Failed to fetch' ? 'Server neodpovídá. Zkontroluj připojení.' : x.message);
+  }
+  $('sb').disabled = $('sl').disabled = false;
+}
+$('sw').onclick = () => signForm(!joining);
+$('sf').onsubmit = (e) => {
+  e.preventDefault();
+  const email = signEmail(),
+    password = $('sp').value;
+  if (!email) return;
+  if (!password) return smsg('Napiš heslo.');
+  if (joining && password.length < 8) return smsg('Heslo musí mít aspoň 8 znaků.');
+  sign(async () => {
+    if (!joining) await store.signIn(email, password);
+    else if (!(await store.signUp(email, password))) return 'Ještě potvrď e-mail odkazem, který ti přišel.';
+    $('sp').value = '';
+  });
+};
+$('sl').onclick = () => {
+  const email = signEmail();
+  if (email)
+    sign(async () => {
+      await store.sendLink(email);
+      return 'Odkaz je na cestě. Otevři ho v tomhle prohlížeči.';
+    });
+};
+const pwsay = (m) => {
+  $('pwe').hidden = !m;
+  $('pwe').textContent = m || '';
+};
+$('pwb').onclick = () => {
+  $('pw1').value = '';
+  pwsay();
+  $('pd').showModal();
+};
+$('pwc').onclick = () => $('pd').close();
+$('pwf').onsubmit = async (e) => {
+  e.preventDefault();
+  if ($('pw1').value.length < 8) return pwsay('Heslo musí mít aspoň 8 znaků.');
+  $('pws').disabled = true;
+  try {
+    await store.setPassword($('pw1').value);
+    $('pw1').value = '';
+    $('pd').close();
+    toast('Heslo je změněné.');
+  } catch (x) {
+    pwsay(x.message);
+  }
+  $('pws').disabled = false;
+};
+// vyzvedne pozvánku a vrátí id seznamu, který se má otevřít
+async function acceptInvite() {
+  const token = sharing && invited();
+  if (!token) return '';
+  try {
+    const id = await store.acceptInvite(token);
+    localStorage.removeItem(PENDING);
+    toast(id ? 'Pozvánka je přijatá.' : 'Odkaz už neplatí. Řekni si o nový.');
+    return id || '';
+  } catch {
+    toast('Pozvánku se nepovedlo přijmout. Obnov stránku a zkusím to znovu.');
+    return '';
+  }
+}
 $('out').onclick = () => store.signOut().catch(() => toast('Odhlášení se nepovedlo.'));
 // ukáže seznamy přihlášeného člověka, nebo přihlášení
 async function start() {
   const user = await store.ready();
   $('login').hidden = !!user;
   $('app').hidden = !user;
-  $('out').hidden = !sharing;
+  $('out').hidden = $('pwb').hidden = !sharing;
   if (!user) {
+    signForm(!!invited());
     ticket++;
     trips = [];
     wishes = [];
@@ -1799,14 +1930,16 @@ async function start() {
     urls = new Map();
     return;
   }
+  $('pwu').value = user.email;
+  const joined = await acceptInvite();
   await loadLists();
   if (!lists.some((l) => l.mine)) {
     await store.createList('Moje cesty');
     await loadLists();
   }
-  let l = '';
+  let l = joined;
   try {
-    l = localStorage.getItem('seznam');
+    l ||= localStorage.getItem('seznam');
   } catch {}
   await openList(lists.some((x) => x.id === l) ? l : lists[0].id);
 }
@@ -1815,8 +1948,10 @@ const boot = () =>
     $('app').hidden = false;
     $('sum').textContent = 'Data se nepovedlo načíst. Obnov stránku.';
   });
+readInvite();
 store.onAuth(boot);
 boot();
+window.addEventListener('hashchange', () => readInvite() && boot());
 // po návratu na stránku ukáže změny od ostatních a obnoví adresy fotek
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && sharing && loaded && !busy && !document.querySelector('dialog[open]'))
