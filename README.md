@@ -22,7 +22,7 @@ Bez dalšího nastavení se data ukládají jen do prohlížeče (IndexedDB). Ú
 ## Sdílená verze se Supabase
 
 1. Založ projekt na [supabase.com](https://supabase.com), nejlépe v regionu EU.
-2. V **SQL Editoru** spusť celý soubor [`supabase/schema.sql`](supabase/schema.sql).
+2. V **Project Settings → Integrations** připoj GitHub repozitář, jako pracovní složku nech `.`, vyber větev `main` a zapni **Deploy to production**. Supabase pak po každém nahrání do `main` sám provede nové soubory ze složky [`supabase/migrations`](supabase/migrations). Bez napojení na GitHub je spusť v **SQL Editoru** ručně, v pořadí podle názvu. Oba způsoby nemíchej.
 3. V **Authentication → URL Configuration** nastav adresu aplikace, při vývoji `http://localhost:5173`.
 4. Zkopíruj `.env.example` do `.env.local` a doplň adresu projektu a veřejný klíč (anon / publishable).
 5. Spusť znovu `npm run dev`. Aplikace teď chce přihlášení odkazem z e-mailu.
@@ -43,14 +43,14 @@ Pravidla vynucuje Postgres (row level security), ne aplikace. Testy spouštějí
 
 ## Jak je to poskládané
 
-| Soubor                | Co dělá                                                 |
-| --------------------- | ------------------------------------------------------- |
-| `src/main.js`         | stránka, mapa na canvasu, formuláře, ohlédnutí          |
-| `src/data.js`         | kontrola dat, záloha, CSV                               |
-| `src/countries.js`    | seznam států a mapový podklad                           |
-| `src/geocode.js`      | hledání polohy podle názvu                              |
-| `src/store/`          | dvě úložiště se stejným rozhraním: prohlížeč a Supabase |
-| `supabase/schema.sql` | tabulky, přístupová pravidla, úložiště fotek            |
+| Soubor                 | Co dělá                                                 |
+| ---------------------- | ------------------------------------------------------- |
+| `src/main.js`          | stránka, mapa na canvasu, formuláře, ohlédnutí          |
+| `src/data.js`          | kontrola dat, záloha, CSV                               |
+| `src/countries.js`     | seznam států a mapový podklad                           |
+| `src/geocode.js`       | hledání polohy podle názvu                              |
+| `src/store/`           | dvě úložiště se stejným rozhraním: prohlížeč a Supabase |
+| `supabase/migrations/` | tabulky, přístupová pravidla, úložiště fotek            |
 
 ```
 npm test         # data, místní úložiště a přístupová práva v databázi

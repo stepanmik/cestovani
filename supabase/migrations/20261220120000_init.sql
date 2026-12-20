@@ -1,4 +1,4 @@
--- Databáze pro Cestování. Spusť jednou v Supabase: SQL Editor → New query → Run.
+-- Databáze pro Cestování. Nasazenou migraci už neměň, další úpravy patří do nového souboru.
 --
 -- Kdo co vidí:
 --   seznam          vlastník a lidé, jejichž e-mail je v list_shares

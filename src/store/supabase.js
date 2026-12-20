@@ -1,6 +1,6 @@
 import { normalizeTrip, normalizeWish } from '../data.js';
 
-// Sdílené úložiště. Kdo co smí, hlídá databáze (supabase/schema.sql), ne tenhle soubor.
+// Sdílené úložiště. Kdo co smí, hlídá databáze (supabase/migrations), ne tenhle soubor.
 const BUCKET = 'photos';
 
 const check = ({ data, error }) => {

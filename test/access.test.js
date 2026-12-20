@@ -1,7 +1,7 @@
 // Spustí skutečné schéma v Postgresu (PGlite) a ověří, kdo se k čemu dostane.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 
 // Náhrada za části, které v ostrém provozu dodává Supabase.
@@ -42,7 +42,8 @@ const names = async (who, table) => (await as(who, `select name from ${table} or
 
 test.before(async () => {
   await db.exec(SUPABASE);
-  await db.exec(await readFile(new URL('../supabase/schema.sql', import.meta.url), 'utf8'));
+  const dir = new URL('../supabase/migrations/', import.meta.url);
+  for (const file of (await readdir(dir)).sort()) await db.exec(await readFile(new URL(file, dir), 'utf8'));
   for (const u of [ANNA, PETR, CIZI]) await db.query('insert into auth.users values ($1)', [u.id]);
   await as(ANNA, 'insert into lists (id, name) values ($1, $2)', [LIST, 'Annin']);
   await as(ANNA, 'insert into list_shares values ($1, $2)', [LIST, 'petr@example.com']);
